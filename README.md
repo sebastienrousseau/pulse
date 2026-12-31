@@ -141,6 +141,9 @@ Status thresholds:
 
 ## CLI Commands
 
+The package installs a manual page: `man pulse` lists every command, option
+and exit status.
+
 ### `pulse scan`
 
 Scan all repositories and generate reports.
