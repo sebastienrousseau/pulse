@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import asyncio
+import webbrowser
 from pathlib import Path
 
 import typer
@@ -15,6 +16,7 @@ from pulse.config import PulseConfig, generate_default_config
 from pulse.dashboard import DashboardGenerator
 from pulse.models import HealthStatus
 from pulse.monitor import EcosystemMonitor, MonitorError
+from pulse.server import ADDRESS, make_server
 
 app = typer.Typer(
     name="pulse",
@@ -251,6 +253,25 @@ def repo(
     asyncio.run(run_scan())
 
 
+def _serve_dashboard(folder: Path, port: int) -> None:
+    """Serve the folder and open the page, until Ctrl+C."""
+    try:
+        server = make_server(folder, port)
+    except (OSError, OverflowError) as e:
+        console.print(f"[red]Error:[/red] Cannot use port {port}: {e}. Choose one with --port.")
+        raise typer.Exit(1) from e
+
+    with server:
+        url = f"http://{ADDRESS}:{server.server_port}"
+        console.print(f"\n[bold]Serving at {url}, on this computer only[/bold]")
+        console.print("Press Ctrl+C to stop\n")
+        webbrowser.open(url)
+        try:
+            server.serve_forever()
+        except KeyboardInterrupt:
+            console.print("\n[yellow]Server stopped[/yellow]")
+
+
 @app.command()
 def dashboard(
     config: Path | None = typer.Option(
@@ -274,7 +295,7 @@ def dashboard(
         False,
         "--serve",
         "-s",
-        help="Start local server after generation.",
+        help="Serve the page after generation, on this computer only.",
     ),
     port: int = typer.Option(
         8080,
@@ -286,7 +307,7 @@ def dashboard(
     """Generate health dashboard."""
     pulse_config = PulseConfig.load(config)
 
-    async def run() -> None:
+    async def run() -> Path:
         console.print("[bold]Generating dashboard...[/bold]")
 
         with console.status("Scanning repositories..."):
@@ -301,30 +322,11 @@ def dashboard(
         path = generator.generate(summary, output)
 
         console.print(f"[green]Dashboard generated:[/green] {path}")
+        return path
 
-        if serve:
-            import http.server
-            import socketserver
-            import webbrowser
-
-            dashboard_dir = path.parent
-
-            class Handler(http.server.SimpleHTTPRequestHandler):
-                def __init__(self, *args: object, **kwargs: object) -> None:
-                    super().__init__(*args, directory=str(dashboard_dir), **kwargs)  # type: ignore
-
-            console.print(f"\n[bold]Starting server at http://localhost:{port}[/bold]")
-            console.print("Press Ctrl+C to stop\n")
-
-            webbrowser.open(f"http://localhost:{port}")
-
-            with socketserver.TCPServer(("", port), Handler) as httpd:
-                try:
-                    httpd.serve_forever()
-                except KeyboardInterrupt:
-                    console.print("\n[yellow]Server stopped[/yellow]")
-
-    asyncio.run(run())
+    path = asyncio.run(run())
+    if serve:
+        _serve_dashboard(path.parent, port)
 
 
 @app.command()

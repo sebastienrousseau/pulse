@@ -1,7 +1,7 @@
 .\" Copyright 2026 Sebastien Rousseau. Licence: Apache-2.0 OR MIT
 .\" Written by hand, because pulse uses Typer and not argparse.
 .\" tests/test_manpage.py compares the options with those of --help.
-.TH PULSE 1 2026\-12\-31 "pulse 0.0.2" "pulse manual"
+.TH PULSE 1 2026\-12\-31 "pulse 0.0.3" "pulse manual"
 .SH NAME
 pulse \- report the health of the GitHub repositories of one owner
 .SH SYNOPSIS
@@ -86,7 +86,7 @@ The organisation or user to scan.
 .TP
 \fB\-s\fR, \fB\-\-serve\fR
 Then serve the page and open it in the browser, until Ctrl+C.
-Other computers on the network can read it too.
+It listens on 127.0.0.1, so other computers cannot read it.
 .TP
 \fB\-p\fR, \fB\-\-port\fR \fInumber\fR
 The port for \fB\-\-serve\fR.
@@ -125,8 +125,8 @@ This says nothing about the health: \fBstatus\fR ends with 0 also when
 repositories are critical.
 .TP
 .B 1
-GitHub refused or could not be read, too few requests are left, or a question was
-not answered.
+GitHub refused or could not be read, too few requests are left, the port for
+\fB\-\-serve\fR is taken, or a question was not answered.
 .TP
 .B 2
 The command line is wrong or empty.

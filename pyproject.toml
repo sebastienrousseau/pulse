@@ -4,7 +4,7 @@ build-backend = "hatchling.build"
 
 [project]
 name = "pulse"
-version = "0.0.2"
+version = "0.0.3"
 description = "Ecosystem monitoring and health dashboard for the Sebastien Rousseau repository ecosystem"
 authors = [{name = "Sebastien Rousseau", email = "sebastienrousseau@users.noreply.github.com"}]
 license = "Apache-2.0 OR MIT"

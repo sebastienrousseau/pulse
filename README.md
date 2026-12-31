@@ -25,15 +25,15 @@ Pulse provides comprehensive monitoring, health scoring, and visualization for r
 
 ## Installation
 
-```bash
-pip install pulse
-```
-
-Or with development dependencies:
+Pulse is not on PyPI. The package named `pulse` there belongs to somebody else
+and is a different program, so do not run `pip install pulse`. Install it from
+this repository:
 
 ```bash
-pip install pulse[dev]
+pip install git+https://github.com/sebastienrousseau/pulse
 ```
+
+For the development tools, see [Development](#development).
 
 ## Quick Start
 
@@ -52,7 +52,7 @@ pulse scan --dashboard
 # Scan single repository
 pulse repo shokunin
 
-# Generate dashboard with local server
+# Generate the dashboard and open it, on this computer only
 pulse dashboard --serve
 ```
 
@@ -182,9 +182,12 @@ pulse dashboard [OPTIONS]
 Options:
   -o, --output PATH   Output directory
   --org TEXT          GitHub organization
-  -s, --serve         Start local server
+  -s, --serve         Serve the page, on this computer only
   -p, --port INT      Server port (default: 8080)
 ```
+
+`--serve` listens on 127.0.0.1, so other computers cannot read the page. There
+is no option to change that: the page can name private repositories.
 
 ### `pulse status`
 
@@ -288,7 +291,7 @@ class EcosystemSummary:
 
 ## Requirements
 
-- Python 3.9+
+- Python 3.11+
 - GitHub personal access token with `repo` scope
 
 ## Development
