@@ -1,0 +1,195 @@
+.\" Copyright 2026 Sebastien Rousseau. Licence: Apache-2.0 OR MIT
+.\" Written by hand, because pulse uses Typer and not argparse.
+.\" tests/test_manpage.py compares the options with those of --help.
+.TH PULSE 1 2026\-12\-31 "pulse 0.0.2" "pulse manual"
+.SH NAME
+pulse \- report the health of the GitHub repositories of one owner
+.SH SYNOPSIS
+.B pulse
+.RI [ option ]
+.I command
+.RI [ argument ...]
+.SH DESCRIPTION
+pulse asks GitHub about each repository of an organisation or a user, and gives
+it a score from 0 to 100.
+The score counts the last build, the known vulnerabilities, the time since the
+last commit, and whether there are a README, a licence, tests and documentation.
+A repository is healthy from 80, and critical below 50.
+.PP
+pulse only reads from GitHub.
+Archived repositories and forks are left out, unless the settings say otherwise.
+.PP
+A scan needs a token, because GitHub allows few requests without one.
+See
+.BR ENVIRONMENT .
+.SH OPTIONS
+.TP
+\fB\-v\fR, \fB\-\-version\fR
+Print the version and exit.
+.TP
+\fB\-\-install\-completion\fR
+Install the completion for the current shell.
+.TP
+\fB\-\-show\-completion\fR
+Print the completion for the current shell.
+.TP
+\fB\-\-help\fR
+Print the help and exit.
+Every command has this option too.
+.SH COMMANDS
+.SS pulse scan
+Scan all repositories and print a summary.
+.TP
+\fB\-o\fR, \fB\-\-org\fR \fIname\fR
+The organisation or user to scan.
+.TP
+\fB\-c\fR, \fB\-\-config\fR \fIfile\fR
+Read the settings from this file.
+.TP
+\fB\-\-output\fR \fIfile\fR
+Write the result as JSON.
+.TP
+\fB\-m\fR, \fB\-\-markdown\fR \fIfile\fR
+Write the result as a Markdown report.
+.TP
+\fB\-d\fR, \fB\-\-dashboard\fR
+Write the result as a web page.
+.TP
+\fB\-\-dashboard\-dir\fR \fIfolder\fR
+The folder for the web page.
+.TP
+\fB\-\-help\fR
+Print the help and exit.
+.SS pulse repo \fIname\fR
+Scan one repository and print its details.
+.TP
+\fB\-o\fR, \fB\-\-org\fR \fIname\fR
+The organisation or user that owns the repository.
+.TP
+\fB\-c\fR, \fB\-\-config\fR \fIfile\fR
+Read the settings from this file.
+.TP
+\fB\-\-help\fR
+Print the help and exit.
+.SS pulse dashboard
+Scan all repositories and write the result as a web page.
+.TP
+\fB\-c\fR, \fB\-\-config\fR \fIfile\fR
+Read the settings from this file.
+.TP
+\fB\-o\fR, \fB\-\-output\fR \fIfolder\fR
+The folder for the web page.
+Here \fB\-o\fR is not short for \fB\-\-org\fR.
+.TP
+\fB\-\-org\fR \fIname\fR
+The organisation or user to scan.
+.TP
+\fB\-s\fR, \fB\-\-serve\fR
+Then serve the page and open it in the browser, until Ctrl+C.
+Other computers on the network can read it too.
+.TP
+\fB\-p\fR, \fB\-\-port\fR \fInumber\fR
+The port for \fB\-\-serve\fR.
+The default is 8080.
+.TP
+\fB\-\-help\fR
+Print the help and exit.
+.SS pulse status
+Scan all repositories and print one line, then the critical ones.
+.TP
+\fB\-o\fR, \fB\-\-org\fR \fIname\fR
+The organisation or user to scan.
+.TP
+\fB\-c\fR, \fB\-\-config\fR \fIfile\fR
+Read the settings from this file.
+.TP
+\fB\-\-help\fR
+Print the help and exit.
+.SS pulse init
+Write a file with the default settings.
+If the file exists, pulse asks before it overwrites it.
+.TP
+\fB\-p\fR, \fB\-\-path\fR \fIfile\fR
+The file to write.
+The default is
+.I pulse.yaml
+in the current directory.
+.TP
+\fB\-\-help\fR
+Print the help and exit.
+.SH EXIT STATUS
+.TP
+.B 0
+The command did its work.
+This says nothing about the health: \fBstatus\fR ends with 0 also when
+repositories are critical.
+.TP
+.B 1
+GitHub refused or could not be read, too few requests are left, or a question was
+not answered.
+.TP
+.B 2
+The command line is wrong or empty.
+.SH ENVIRONMENT
+.TP
+.BR GITHUB_TOKEN ", " GH_TOKEN ", " PULSE_GITHUB_TOKEN
+The GitHub token.
+The first one that is set counts.
+Without one, pulse asks
+.BR "gh auth token" .
+A token in the settings file comes before all of these.
+.SH FILES
+Without \fB\-\-config\fR, pulse reads the first of these that exists:
+.PP
+.I ./pulse.yaml
+.br
+.I ./pulse.yml
+.br
+.I ./.pulse.yaml
+.br
+.I ~/.config/pulse/config.yaml
+.br
+.I ~/.pulse.yaml
+.PP
+The web page is
+.IR ./dashboard/index.html ,
+unless the settings or an option name another folder.
+.SH EXAMPLES
+Write the settings, to edit them:
+.PP
+.RS 4
+.EX
+pulse init
+.EE
+.RE
+.PP
+Look at one repository:
+.PP
+.RS 4
+.EX
+pulse repo Hello\-World \-\-org octocat
+.EE
+.RE
+.PP
+See in one line how all repositories are:
+.PP
+.RS 4
+.EX
+pulse status
+.EE
+.RE
+.PP
+Write a report, the data and a web page:
+.PP
+.RS 4
+.EX
+pulse scan \-\-markdown report.md \-\-output report.json \-\-dashboard
+.EE
+.RE
+.SH REPORTING BUGS
+.UR https://github.com/sebastienrousseau/pulse/issues
+.UE
+.SH SEE ALSO
+.BR gh (1)
+.SH AUTHOR
+Sebastien Rousseau

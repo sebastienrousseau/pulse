@@ -8,6 +8,7 @@ from typing import Any, cast
 
 import httpx
 
+from pulse import __version__
 from pulse.config import PulseConfig
 from pulse.models import (
     BuildStatus,
@@ -78,7 +79,7 @@ class GitHubClient:
             token = self.config.get_github_token()
             headers = {
                 "Accept": "application/vnd.github.v3+json",
-                "User-Agent": "Pulse-Ecosystem-Monitor/0.0.1",
+                "User-Agent": f"Pulse-Ecosystem-Monitor/{__version__}",
             }
             if token:
                 headers["Authorization"] = f"Bearer {token}"

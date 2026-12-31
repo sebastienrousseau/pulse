@@ -4,7 +4,7 @@ build-backend = "hatchling.build"
 
 [project]
 name = "pulse"
-version = "0.0.1"
+version = "0.0.2"
 description = "Ecosystem monitoring and health dashboard for the Sebastien Rousseau repository ecosystem"
 authors = [{name = "Sebastien Rousseau", email = "sebastienrousseau@users.noreply.github.com"}]
 license = "Apache-2.0 OR MIT"
@@ -56,10 +56,13 @@ Repository = "https://github.com/sebastienrousseau/pulse"
 Issues = "https://github.com/sebastienrousseau/pulse/issues"
 
 [tool.hatch.build.targets.sdist]
-include = ["/src"]
+include = ["/src", "/man"]
 
 [tool.hatch.build.targets.wheel]
 packages = ["src/pulse"]
+
+[tool.hatch.build.targets.wheel.shared-data]
+"man/pulse.1" = "share/man/man1/pulse.1"
 
 [tool.ruff]
 target-version = "py311"

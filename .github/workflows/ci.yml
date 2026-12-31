@@ -13,7 +13,7 @@ concurrency:
 jobs:
   ci:
     name: Python CI
-    uses: sebastienrousseau/pipelines/.github/workflows/python-ci.yml@b73a5af562ddcf95b021cbafd22a583a78dde4a4 # v0.0.6
+    uses: sebastienrousseau/pipelines/.github/workflows/python-ci.yml@bc5f32fbf640915cb3fb56a9cf907f308f80fcc6 # v0.0.8
     with:
       python-version: '3.11'
       run-ruff: true
@@ -21,6 +21,31 @@ jobs:
       coverage-threshold: 80
       package-manager: 'pip'
     secrets: inherit
+
+  manpage:
+    # The page is written by hand; tests/test_manpage.py compares it with
+    # --help. Here the wheel must install it, and man must accept it.
+    name: Manual page
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: '3.12'
+      - name: Install the wheel into an empty folder
+        run: |
+          pip wheel --no-deps -w wheel .
+          pip install --no-deps --prefix "$PWD/stage" wheel/*.whl
+          test -s stage/share/man/man1/pulse.1
+      - name: Check the page with man
+        run: |
+          said=$(man --warnings -E UTF-8 -l -Tutf8 -Z stage/share/man/man1/pulse.1 2>&1 >/dev/null)
+          test -z "$said" || { echo "::error::$said"; exit 1; }
 
   ci-all:
     # Branch protection requires this check by name. It stands for every
